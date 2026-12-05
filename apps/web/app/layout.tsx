@@ -1,12 +1,37 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { SITE_URL } from './site';
+
+const TITLE = 'agentbadge — Is your repo AI-agent-ready?';
+const DESCRIPTION =
+  'Score any GitHub repo 0–100 on how well Claude Code, Cursor, Codex and Devin can work in it, and add a live README badge with one line of Markdown. No sign-up.';
 
 export const metadata: Metadata = {
-  title: 'agentbadge — Lighthouse for AI Coding Agents',
-  description: 'Scores how well a repository can be worked on by AI coding agents from 0 to 100.',
-  icons: {
-    icon: '/icon.svg',
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: 'agentbadge',
+  keywords: ['AI agents', 'agent readiness', 'README badge', 'AGENTS.md', 'Claude Code', 'Cursor', 'Codex', 'Devin'],
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'agentbadge',
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: 'en_US',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0b0f19',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({

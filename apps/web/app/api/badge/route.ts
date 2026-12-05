@@ -37,7 +37,11 @@ export async function GET(request: NextRequest) {
 
   // Case 1: Manual score provided (e.g. ?score=86)
   if (scoreParam !== null) {
-    const score = Math.min(100, Math.max(0, parseInt(scoreParam, 10) || 0));
+    const parsed = Number.parseInt(scoreParam, 10);
+    if (Number.isNaN(parsed)) {
+      return svgResponse(generateSvgBadge(null, 'unknown'), ERROR_CACHE);
+    }
+    const score = Math.min(100, Math.max(0, parsed));
     const tier = calculateTier(score);
     const grade = calculateGrade(score);
     return svgResponse(generateSvgBadge(score, tier, grade), EDGE_CACHE);
