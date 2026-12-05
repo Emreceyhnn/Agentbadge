@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { track } from '@vercel/analytics';
 
 interface ScanFinding {
   id: string;
@@ -60,7 +61,9 @@ export default function RepoScanner() {
       }
 
       setScanResult({ ...data.result, repoName: data.repo });
+      track('audit_run', { outcome: 'ok', tier: data.result.tier });
     } catch (err: unknown) {
+      track('audit_run', { outcome: 'error' });
       setErrorMessage(err instanceof Error ? err.message : 'An unexpected error occurred while scanning.');
     } finally {
       setScanning(false);

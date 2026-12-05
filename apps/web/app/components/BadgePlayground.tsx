@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { track } from '@vercel/analytics';
 import { DEFAULT_DEMO_REPO, REPO_URL, SITE_URL } from '../site';
 
 type Mode = 'repo' | 'score';
@@ -16,13 +17,14 @@ function normalizeRepo(input: string): string {
     .replace(/\/$/, '');
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+function CopyButton({ text, label, mode }: { text: string; label: string; mode: Mode }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      track('badge_copy', { format: label, mode });
       setTimeout(() => setCopied(false), 1500);
     } catch {
       setCopied(false);
@@ -82,8 +84,10 @@ export default function BadgePlayground() {
 
   return (
     <div id="playground" className="w-full max-w-xl rounded-2xl border border-indigo-500/30 bg-gray-900/80 p-5 text-left shadow-2xl shadow-indigo-950/40">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Live badge playground</span>
+      <div className="flex items-center justify-between gap-3">
+        <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-gray-400">
+          <span className="hidden sm:inline">Live badge </span>Playground
+        </span>
         <div role="tablist" aria-label="Badge source" className="inline-flex rounded-lg border border-gray-700 bg-gray-950 p-0.5 text-xs font-semibold">
           {(['repo', 'score'] as const).map((m) => (
             <button
@@ -92,7 +96,7 @@ export default function BadgePlayground() {
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={`rounded-md px-3 py-1 transition ${mode === m ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`}
+              className={`whitespace-nowrap rounded-md px-3 py-1 transition ${mode === m ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`}
             >
               {m === 'repo' ? 'Live repo' : 'Static score'}
             </button>
@@ -162,7 +166,7 @@ export default function BadgePlayground() {
           <div key={label} className="flex items-center gap-2 rounded-lg border border-gray-800 bg-black/50 p-2 pl-3">
             <span className="w-16 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-gray-500">{label}</span>
             <code className="flex-1 no-scrollbar overflow-x-auto whitespace-nowrap font-mono text-xs text-indigo-300">{code}</code>
-            <CopyButton text={code} label={label} />
+            <CopyButton text={code} label={label} mode={mode} />
           </div>
         ))}
       </div>

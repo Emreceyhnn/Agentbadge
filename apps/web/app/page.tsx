@@ -2,6 +2,7 @@ import { ShieldCheck, Terminal, ArrowRight, BookOpen } from 'lucide-react';
 import { generateSvgBadge, calculateTier, calculateGrade } from 'agentbadge-core';
 import BadgePlayground from './components/BadgePlayground';
 import RepoScanner from './components/RepoScanner';
+import TrackedLink from './components/TrackedLink';
 import { REPO_URL } from './site';
 
 // Render the landing page once at build time and serve it from the CDN edge.
@@ -55,21 +56,22 @@ export default function Home() {
           <a href="#audit" className="hidden text-sm font-medium text-gray-400 transition hover:text-white sm:inline">Full audit</a>
           <a href="#pillars" className="hidden text-sm font-medium text-gray-400 transition hover:text-white sm:inline">5 Pillars</a>
           <a href="#quickstart" className="text-sm font-medium text-gray-400 transition hover:text-white">Quickstart</a>
-          <a
+          <TrackedLink
+            event="nav_github"
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
             className="whitespace-nowrap rounded-lg bg-gray-800 px-4 py-2 text-xs font-semibold text-gray-200 transition hover:bg-gray-700"
           >
             GitHub ↗
-          </a>
+          </TrackedLink>
         </nav>
       </header>
 
       {/* Hero: value + proof + live playground, all above the fold */}
-      <main className="grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-12 lg:grid-cols-2 lg:pt-20">
+      <main className="grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pb-16 pt-8 sm:gap-10 sm:pt-12 lg:grid-cols-2 lg:pt-20">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+          <h1 className="text-[2rem] font-black sm:text-4xl leading-tight tracking-tight text-white sm:text-5xl">
             Show how{' '}
             <span className="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
               AI-agent-ready
@@ -77,33 +79,35 @@ export default function Home() {
             your repo is — with one line of Markdown.
           </h1>
 
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-400">
+          <p className="mt-4 max-w-xl text-base leading-relaxed sm:mt-5 sm:text-lg text-gray-400">
             agentbadge scores your GitHub repo 0–100 on how well Claude Code, Cursor, Codex and Devin can work in it, and
             serves a live README badge that updates as you improve. No sign-up.
           </p>
 
-          <div className="mt-6 flex flex-col items-center gap-2 lg:items-start" aria-label="Example badges">
+          <div className="mt-6 hidden flex-col items-center gap-2 sm:flex lg:items-start" aria-label="Example badges">
             {exampleBadges.map((b) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={b.score} src={b.src} alt={`agentbadge ${b.score}/100 ${b.tier}`} height={20} className="h-5" />
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
+          <div className="mt-8 hidden gap-3 sm:flex">
+            <TrackedLink
+              event="cta_get_badge"
               href="#playground"
               className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500"
             >
               <span>Get your badge</span>
               <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
+            </TrackedLink>
+            <TrackedLink
+              event="cta_quickstart"
               href="#quickstart"
               className="flex items-center justify-center gap-2 rounded-xl border border-gray-700 bg-gray-900 px-6 py-3 text-sm font-semibold text-gray-200 transition hover:bg-gray-800"
             >
               <BookOpen className="h-4 w-4" />
               <span>Quickstart</span>
-            </a>
+            </TrackedLink>
           </div>
         </div>
 

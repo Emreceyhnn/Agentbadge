@@ -1,13 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { runScan, createGitHubRuleContext } from 'agentbadge-core';
+import { getRepoScan, parseRepo } from '../../../lib/scan';
+import { clientIp, createRateLimiter } from '../../../lib/rate-limit';
 
-const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+// 10 full audits per minute per IP is plenty for humans and stops scripted abuse.
+const checkRateLimit = createRateLimiter({ limit: 10, windowMs: 60_000 });
 
 function badRequest(error: string): NextResponse {
   return NextResponse.json({ error }, { status: 400 });
 }
 
 export async function POST(request: NextRequest) {
+  const limit = checkRateLimit(clientIp(request));
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: `Too many audits in a short time. Please try again in ${limit.retryAfterSeconds}s.` },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -17,27 +27,20 @@ export async function POST(request: NextRequest) {
 
   const rawRepo =
     typeof body === 'object' && body !== null && 'repo' in body && typeof body.repo === 'string' ? body.repo : '';
-  const repoInput = rawRepo.trim();
 
-  if (!repoInput) {
+  if (!rawRepo.trim()) {
     return badRequest('Repository name or URL is required.');
   }
 
-  const clean = repoInput
-    .replace(/^https?:\/\/github\.com\//i, '')
-    .replace(/\.git$/i, '')
-    .replace(/\/$/, '');
-
-  if (!REPO_PATTERN.test(clean)) {
+  const parsed = parseRepo(rawRepo);
+  if (!parsed) {
     return badRequest('Invalid repository format. Please provide "owner/repo" or "github.com/owner/repo".');
   }
 
-  const [owner, repo] = clean.split('/');
+  const { owner, repo } = parsed;
 
   try {
-    const { ctx, totalFiles } = await createGitHubRuleContext(owner, repo, process.env.GITHUB_TOKEN);
-    const result = await runScan(ctx, { repoName: `${owner}/${repo}` });
-
+    const { totalFiles, result } = await getRepoScan(owner, repo);
     return NextResponse.json({
       success: true,
       repo: `${owner}/${repo}`,
