@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { DEFAULT_DEMO_REPO, REPO_URL, SITE_URL } from '../site';
 
@@ -49,6 +49,7 @@ export default function BadgePlayground() {
   const [score, setScore] = useState(86);
   const [debouncedScore, setDebouncedScore] = useState(86);
   const [loading, setLoading] = useState(true);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedRepo(normalizeRepo(repoInput)), 500);
@@ -67,8 +68,11 @@ export default function BadgePlayground() {
     return `/api/badge?repo=${repoValid ? debouncedRepo : DEFAULT_DEMO_REPO}`;
   }, [mode, debouncedScore, debouncedRepo, repoValid]);
 
+  // The image can finish loading before React hydrates and attaches onLoad,
+  // so check the element's own state instead of relying on the event alone.
   useEffect(() => {
-    setLoading(true);
+    const img = imgRef.current;
+    setLoading(!(img && img.complete));
   }, [badgePath]);
 
   const badgeUrl = `${SITE_URL}${badgePath}`;
@@ -135,6 +139,7 @@ export default function BadgePlayground() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={badgePath}
+          ref={imgRef}
           src={badgePath}
           alt="agentbadge preview"
           height={20}
@@ -156,7 +161,7 @@ export default function BadgePlayground() {
         ].map(({ label, code }) => (
           <div key={label} className="flex items-center gap-2 rounded-lg border border-gray-800 bg-black/50 p-2 pl-3">
             <span className="w-16 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-gray-500">{label}</span>
-            <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-indigo-300">{code}</code>
+            <code className="flex-1 no-scrollbar overflow-x-auto whitespace-nowrap font-mono text-xs text-indigo-300">{code}</code>
             <CopyButton text={code} label={label} />
           </div>
         ))}

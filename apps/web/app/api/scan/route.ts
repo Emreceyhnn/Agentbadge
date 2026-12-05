@@ -1,33 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runScan, createGitHubRuleContext } from 'agentbadge-core';
 
+const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+function badRequest(error: string): NextResponse {
+  return NextResponse.json({ error }, { status: 400 });
+}
+
 export async function POST(request: NextRequest) {
+  let body: unknown;
   try {
-    const body = await request.json();
-    const repoInput = (body.repo || '').trim();
+    body = await request.json();
+  } catch {
+    return badRequest('Request body must be JSON like {"repo": "owner/repo"}.');
+  }
 
-    if (!repoInput) {
-      return NextResponse.json({ error: 'Repository name or URL is required.' }, { status: 400 });
-    }
+  const rawRepo =
+    typeof body === 'object' && body !== null && 'repo' in body && typeof body.repo === 'string' ? body.repo : '';
+  const repoInput = rawRepo.trim();
 
-    const clean = repoInput.replace(/^https?:\/\/github\.com\//i, '').replace(/\/$/, '');
-    const parts = clean.split('/');
+  if (!repoInput) {
+    return badRequest('Repository name or URL is required.');
+  }
 
-    if (parts.length !== 2 || !parts[0] || !parts[1]) {
-      return NextResponse.json(
-        { error: 'Invalid repository format. Please provide "owner/repo" or "github.com/owner/repo".' },
-        { status: 400 }
-      );
-    }
+  const clean = repoInput
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/\/$/, '');
 
-    const [owner, repo] = parts;
+  if (!REPO_PATTERN.test(clean)) {
+    return badRequest('Invalid repository format. Please provide "owner/repo" or "github.com/owner/repo".');
+  }
 
-    const { ctx, totalFiles } = await createGitHubRuleContext(
-      owner,
-      repo,
-      process.env.GITHUB_TOKEN
-    );
+  const [owner, repo] = clean.split('/');
 
+  try {
+    const { ctx, totalFiles } = await createGitHubRuleContext(owner, repo, process.env.GITHUB_TOKEN);
     const result = await runScan(ctx, { repoName: `${owner}/${repo}` });
 
     return NextResponse.json({
@@ -36,20 +44,22 @@ export async function POST(request: NextRequest) {
       totalFiles,
       result,
     });
-  } catch (error: any) {
-    const message = error?.message || 'An error occurred during repository scan.';
-    const isRateLimit = message.includes('403') || message.includes('rate limit');
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : '';
+    const isRateLimit = message.includes('403') || message.toLowerCase().includes('rate limit');
     const isNotFound = message.includes('404');
 
-    return NextResponse.json(
-      {
-        error: isRateLimit
-          ? 'GitHub API rate limit exceeded. Please try again later or supply a token.'
-          : isNotFound
-          ? 'Repository not found or is private.'
-          : message,
-      },
-      { status: isNotFound ? 404 : 500 }
-    );
+    if (isNotFound) {
+      return NextResponse.json({ error: 'Repository not found or is private.' }, { status: 404 });
+    }
+    if (isRateLimit) {
+      return NextResponse.json(
+        { error: 'GitHub API rate limit exceeded. Please try again in a few minutes.' },
+        { status: 429 }
+      );
+    }
+    // Do not leak internal error details to the client.
+    console.error('[api/scan] scan failed', error);
+    return NextResponse.json({ error: 'Scan failed. Please try again.' }, { status: 500 });
   }
 }

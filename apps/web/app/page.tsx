@@ -18,7 +18,7 @@ const exampleBadges = EXAMPLE_SCORES.map((score) => {
 
 const PILLARS = [
   {
-    title: '1. Context & Boundaries (25 Pts)',
+    title: '1. Context & Documentation (25 Pts)',
     body: 'AGENTS.md, CLAUDE.md, and documented architecture. Does the agent know its guardrails within 60 seconds?',
   },
   {
@@ -26,7 +26,7 @@ const PILLARS = [
     body: 'Deterministic lockfiles, .env.example templates, and containerized environments for one-command boots.',
   },
   {
-    title: '3. Verification & Feedback (20 Pts)',
+    title: '3. Verification & Testing (20 Pts)',
     body: 'Can the agent test its own code in 30 seconds? Automated test suites, strict type-checking, and formatters.',
   },
   {
@@ -34,7 +34,7 @@ const PILLARS = [
     body: 'CI/CD automation, pre-commit hooks, and secret leak prevention to prevent broken code from shipping.',
   },
   {
-    title: '5. Tooling & Machine Schemas (15 Pts)',
+    title: '5. Tooling & Schemas (15 Pts)',
     body: 'Model Context Protocol (MCP) tool manifests, OpenAPI/Prisma models, and machine-readable logs.',
     wide: true,
   },
@@ -59,7 +59,7 @@ export default function Home() {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg bg-gray-800 px-4 py-2 text-xs font-semibold text-gray-200 transition hover:bg-gray-700"
+            className="whitespace-nowrap rounded-lg bg-gray-800 px-4 py-2 text-xs font-semibold text-gray-200 transition hover:bg-gray-700"
           >
             GitHub ↗
           </a>
@@ -139,7 +139,7 @@ export default function Home() {
               <Terminal className="h-4 w-4 text-indigo-400" />
               <span className="text-xs">2. Paste into your README (replace OWNER/REPO):</span>
             </div>
-            <div className="overflow-x-auto whitespace-nowrap text-gray-100">
+            <div className="no-scrollbar overflow-x-auto whitespace-nowrap text-gray-100">
               [![agentbadge](https://agentbadge.emreceyhan.xyz/api/badge?repo=OWNER/REPO)](https://github.com/OWNER/REPO)
             </div>
           </div>
