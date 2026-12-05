@@ -35,7 +35,15 @@ export function createRateLimiter({ limit, windowMs }: { limit: number; windowMs
   };
 }
 
+/**
+ * Resolves the visitor IP. The production domain is proxied through Cloudflare,
+ * so x-forwarded-for holds a (rotating) Cloudflare edge IP; Cloudflare passes the
+ * real visitor in cf-connecting-ip. Requests made straight to *.vercel.app fall
+ * back to the Vercel-provided headers.
+ */
 export function clientIp(request: NextRequest): string {
+  const cloudflare = request.headers.get('cf-connecting-ip');
+  if (cloudflare) return cloudflare.trim();
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();
   return request.headers.get('x-real-ip') ?? 'unknown';
